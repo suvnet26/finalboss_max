@@ -33,4 +33,9 @@ public class BankAccountService : IBankAccountService
         AccountNumber = $"1337-{randomnumbers}";
         return AccountNumber;
     }
+
+    public IEnumerable<BankAccount> GetBankAccounts(int userId)
+    {
+        return _BankAccountRepositories.GetBankAccounts(userId);
+    }
 }

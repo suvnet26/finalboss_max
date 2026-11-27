@@ -58,10 +58,12 @@ public class UserUi : BaseUi, IUserInterface
                     _bankAccountService.CreateBankAccountService(isdigit.output!,
                     InputValidator("skriv namnet på ditt bank konto"),
                     _AuthService.ActiveUser!.Id);
-                    System.Console.WriteLine($"ditt nya bank konto Namn: {NewBankAccount.Name} / KontoNmr: {NewBankAccount.AccountNumber} / {NewBankAccount.AccountTypeId} och är av typen {_bankAccountService.GetAccountTypeName(NewBankAccount.AccountTypeId)}");
+                    System.Console.WriteLine($"ditt nya bank konto Namn: {NewBankAccount.Name} / KontoNmr: {NewBankAccount.AccountNumber} /  och är av typen {_bankAccountService.GetAccountTypeName(NewBankAccount.AccountTypeId)}");
                 }
                 break;
             case "2":
+                System.Console.WriteLine("vilket konto vill du byta på");
+                ShowAllBankAccounts(_AuthService.ActiveUser.Id);
                 break;
             case "3":
                 break;
@@ -83,6 +85,11 @@ public class UserUi : BaseUi, IUserInterface
         {
             System.Console.WriteLine(types.ToString());
         }
+    }
+
+    public IEnumerable<BankAccount> ShowAllBankAccounts(int userId)
+    {
+        return _bankAccountService.GetBankAccounts(userId);
     }
 
 

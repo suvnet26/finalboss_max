@@ -53,4 +53,20 @@ public class BankAccountRepositories
         return connection.QueryFirstOrDefault<string>(GetAccountTypeNameSql, new { typeId });
     }
 
+    public IEnumerable<BankAccount> GetBankAccounts(int userId)
+    {
+        using IDbConnection connection = new MySqlConnection(_connectionString);
+        string GetBankAccounts = @"
+                                SELECT DISTINCT BankAccount.*
+                                FROM BankAccount
+                                LEFT JOIN UserToBankAccount ON UserToBankAccount.BankAccountId = BankAccount.Id
+                                WHERE BankAccount.HeadOwnerId = @userId
+                                OR UserToBankAccount.UserAccountId = @userId;
+                                ";
+        return connection.Query<BankAccount>(GetBankAccounts, new
+        {
+            userId
+        });
+    }
+
 }
