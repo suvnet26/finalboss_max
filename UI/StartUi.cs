@@ -6,9 +6,11 @@ using Ui;
 
 public class StartUi : BaseUi, IUserInterface
 {
-    public StartUi(IAuthService authService)
+    public StartUi(IAuthService authService, IUserInterface userUi, IUserInterface adminUi)
     {
         _AuthService = authService;
+        _UserUi = userUi;
+        _AdminUi = adminUi;
     }
     public void run()
     {
@@ -25,6 +27,8 @@ public class StartUi : BaseUi, IUserInterface
     }
 
     private readonly IAuthService _AuthService;
+    private readonly IUserInterface _AdminUi;
+    private readonly IUserInterface _UserUi;
 
     public void StartChoice(string input)
     {
@@ -62,11 +66,9 @@ public class StartUi : BaseUi, IUserInterface
 
         if (userAccounts is AdminAccount)
         {
-            AdminUi adminUi = new(_AuthService);
-            return adminUi;
+            return _AdminUi;
         }
-        UserUi userUi = new(_AuthService);
-        return userUi;
+        return _UserUi;
     }
 
 }

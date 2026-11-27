@@ -9,10 +9,20 @@ public class BankAccountRepositories
     {
         _connectionString = connectionString;
     }
-    public void CreateBankAccount()
+    public void CreateBankAccount(string name, string AccountType)
     {
 
     }
 
+    public IEnumerable<AccountType> GetAccountTypes()
+    {
+        using IDbConnection connection = new MySqlConnection(_connectionString);
+        string GetAccountTypesSql = @"
+                                    SELECT AccountType.Id, AccountType.Name, AccountType.Interest
+                                    FROM AccountType
+                                    ORDER BY NAME DESC
+                                    ";
+        return connection.Query<AccountType>(GetAccountTypesSql);
+    }
 
 }

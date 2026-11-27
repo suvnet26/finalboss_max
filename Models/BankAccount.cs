@@ -1,6 +1,6 @@
 public abstract class BankAccount
 {
-
+    public string Id { get; private set; }
     public string Name { get; private set; }
     public string AccountNumber { get; private set; }
 

@@ -3,10 +3,13 @@ using Ui;
 
 public class UserUi : BaseUi, IUserInterface
 {
+    private readonly IBankAccountService _bankAccountService;
+
     private readonly IAuthService _AuthService;
-    public UserUi(IAuthService authService)
+    public UserUi(IAuthService authService, IBankAccountService bankAccountService)
     {
         _AuthService = authService;
+        _bankAccountService = bankAccountService;
     }
     public void run()
     {
@@ -32,17 +35,18 @@ public class UserUi : BaseUi, IUserInterface
             if (isdigit.IsDigit)
             {
                 Console.Clear();
-                choiseUi(isdigit.output);
+                ChoiseUi(isdigit.output);
             }
         }
     }
 
-    public void choiseUi(string input)
+    public void ChoiseUi(string? input)
     {
         switch (input)
         {
             case "1":
-
+                System.Console.WriteLine("vad vill du ha för typ av konto");
+                ShowBankAccountTypes(_bankAccountService.GetAccountTypes());
                 break;
             case "2":
                 break;
@@ -60,5 +64,12 @@ public class UserUi : BaseUi, IUserInterface
         }
     }
 
+    public void ShowBankAccountTypes(IEnumerable<AccountType> accountTypes)
+    {
+        foreach (AccountType types in accountTypes)
+        {
+            System.Console.WriteLine(types.ToString());
+        }
+    }
 
 }
