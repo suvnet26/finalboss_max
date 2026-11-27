@@ -47,6 +47,19 @@ public class UserUi : BaseUi, IUserInterface
             case "1":
                 System.Console.WriteLine("vad vill du ha för typ av konto");
                 ShowBankAccountTypes(_bankAccountService.GetAccountTypes());
+                var isdigit = ReadNumericString(Console.ReadLine() ?? "");
+                if (!isdigit.IsDigit)
+                {
+                    System.Console.WriteLine(isdigit.message);
+                }
+                if (isdigit.IsDigit)
+                {
+                    BankAccount? NewBankAccount =
+                    _bankAccountService.CreateBankAccountService(isdigit.output!,
+                    InputValidator("skriv namnet på ditt bank konto"),
+                    _AuthService.ActiveUser!.Id);
+                    System.Console.WriteLine($"ditt nya bank konto Namn: {NewBankAccount.Name} / KontoNmr: {NewBankAccount.AccountNumber} / {NewBankAccount.AccountTypeId} och är av typen {_bankAccountService.GetAccountTypeName(NewBankAccount.AccountTypeId)}");
+                }
                 break;
             case "2":
                 break;
@@ -71,5 +84,6 @@ public class UserUi : BaseUi, IUserInterface
             System.Console.WriteLine(types.ToString());
         }
     }
+
 
 }

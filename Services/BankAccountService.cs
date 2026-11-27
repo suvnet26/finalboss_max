@@ -12,4 +12,25 @@ public class BankAccountService : IBankAccountService
     {
         return _BankAccountRepositories.GetAccountTypes();
     }
+
+    public BankAccount? CreateBankAccountService(string AccountType, string Name, int headOwnerId)
+    {
+        string Number = GenerateUniqeBankAccountNumber();
+        int accountTypeId = int.Parse(AccountType);
+        return _BankAccountRepositories.CreateBankAccount(accountTypeId, Name, Number, headOwnerId);
+    }
+
+    public string? GetAccountTypeName(int typeId)
+    {
+        return _BankAccountRepositories.GetAccountTypeName(typeId);
+
+    }
+
+    private string GenerateUniqeBankAccountNumber()
+    {
+        string AccountNumber;
+        int randomnumbers = Random.Shared.Next(1000000, 10000000);
+        AccountNumber = $"1337-{randomnumbers}";
+        return AccountNumber;
+    }
 }

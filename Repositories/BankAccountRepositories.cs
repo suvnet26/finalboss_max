@@ -9,8 +9,26 @@ public class BankAccountRepositories
     {
         _connectionString = connectionString;
     }
-    public void CreateBankAccount(string name, string AccountType)
+    public BankAccount? CreateBankAccount(int accountTypeId, string name, string accountNumber, int HeadOwnerId)
     {
+        using IDbConnection connection = new MySqlConnection(_connectionString);
+        string CreateBankAccountSql = @"
+                                        INSERT INTO BankAccount
+                                        (Name, AccountNumber, Balance, LockedByAdmin, AccountTypeId, HeadOwnerId)
+                                        VALUES (@Name, @AccountNumber, @Balance, @LockedByAdmin, @AccountTypeId, @HeadOwnerId);
+                                        SELECT * FROM BankAccount
+                                        WHERE Id = LAST_INSERT_ID();
+                                        ";
+
+        return connection.QueryFirstOrDefault<BankAccount>(CreateBankAccountSql, new
+        {
+            Name = name,
+            AccountNumber = accountNumber,
+            Balance = 0,
+            LockedByAdmin = false,
+            AccountTypeId = accountTypeId,
+            HeadOwnerId = HeadOwnerId
+        });
 
     }
 
@@ -23,6 +41,16 @@ public class BankAccountRepositories
                                     ORDER BY NAME DESC
                                     ";
         return connection.Query<AccountType>(GetAccountTypesSql);
+    }
+
+    public string? GetAccountTypeName(int typeId)
+    {
+        using IDbConnection connection = new MySqlConnection(_connectionString);
+        string GetAccountTypeNameSql = @"
+                                        SELECT AccountType.Name FROM AccountType
+                                        WHERE AccountType.Id = @typeId
+                                        ";
+        return connection.QueryFirstOrDefault<string>(GetAccountTypeNameSql, new { typeId });
     }
 
 }
