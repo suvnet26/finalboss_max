@@ -30,7 +30,7 @@ public class UserUi : BaseUi, IUserInterface
             System.Console.WriteLine("3. Ta ut pengar från ett konto");
             System.Console.WriteLine("4. Lägga in pengar på ett konto");
             System.Console.WriteLine("5. Gör en överföring mellan konton");
-            System.Console.WriteLine("6. se historik på konton"); // pågående
+            System.Console.WriteLine("6. se historik på konton"); // klar
             System.Console.WriteLine("7. Logga ut"); // klar
             var isdigit = ReadNumericString(Console.ReadLine() ?? "");
             System.Console.WriteLine(isdigit.message);
