@@ -75,4 +75,30 @@ public class BaseUi
         return (true, "", input);
     }
 
+    protected static (bool isvalid, string message, string? output) ReadNumericStringAccountNumber(string input)
+    {
+        if (string.IsNullOrWhiteSpace(input))
+        {
+            return (false, "det kan inte vara tomt", null);
+        }
+        input = input.Trim();
+        if (input.Length != 12)
+        {
+            return (false, "det måste vara totalt 12 tecken", null);
+        }
+        if (input[4] != '-')
+            return (false, "det måste vara ett (-) på plats 5", null);
+        for (int i = 0; i < input.Length; i++)
+        {
+            if (i == 4)
+                continue;
+
+            if (!char.IsDigit(input[i]))
+            {
+
+                return (false, "du måste välja en siffra", null);
+            }
+        }
+        return (true, "", input);
+    }
 }

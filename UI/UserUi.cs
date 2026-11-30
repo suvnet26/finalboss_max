@@ -62,8 +62,32 @@ public class UserUi : BaseUi, IUserInterface
                 }
                 break;
             case "2":
-                System.Console.WriteLine("vilket konto vill du byta på");
-                ShowAllBankAccounts(_AuthService.ActiveUser.Id);
+                Console.Clear();
+                if (ShowAllBankAccounts(_AuthService.ActiveUser.Id) == false)
+                {
+                    break;
+                }
+                bool succes = false;
+                while (succes == false)
+                {
+                    System.Console.WriteLine("vilket kontonummer vill du byta namnet på?");
+                    var result = ReadNumericStringAccountNumber(Console.ReadLine());
+                    if (result.isvalid)
+                    {
+                        BankAccount updatedAccount = _bankAccountService.ChangeNameOnBankAccount(result.output, InputValidator("vad vill du döpa det till?"), _AuthService.ActiveUser.Id);
+                        if (updatedAccount == null)
+                        {
+                            System.Console.WriteLine("det fanns inget konto kopplat till det kontonumret");
+                        }
+                        else
+                        {
+                            succes = true;
+                            System.Console.WriteLine($"du bytte namnet till {updatedAccount.Name} ");
+                            break;
+                        }
+                    }
+                    else System.Console.WriteLine(result.message);
+                }
                 break;
             case "3":
                 break;
@@ -87,9 +111,21 @@ public class UserUi : BaseUi, IUserInterface
         }
     }
 
-    public IEnumerable<BankAccount> ShowAllBankAccounts(int userId)
+    public bool ShowAllBankAccounts(int userId)
     {
-        return _bankAccountService.GetBankAccounts(userId);
+        List<BankAccount> bankAccounts = _bankAccountService.GetBankAccounts(userId).ToList();
+        if (!bankAccounts.Any())
+        {
+            System.Console.WriteLine("Du har inga registrerade bankkonton");
+            return false;
+        }
+        for (int i = 0; i < bankAccounts.Count(); i++)
+        {
+            Thread.Sleep(500);
+            string? accountType = _bankAccountService.GetAccountTypeName(bankAccounts[i].AccountTypeId);
+            System.Console.WriteLine($"{i + 1}. {bankAccounts[i].Name} ({accountType}) - Kontonr: {bankAccounts[i].AccountNumber} | Saldo: {bankAccounts[i].Balance} kr");
+        }
+        return true;
     }
 
 

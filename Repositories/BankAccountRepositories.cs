@@ -69,4 +69,19 @@ public class BankAccountRepositories
         });
     }
 
+    public BankAccount? ChangeNameOnBankAccount(string accountNumber, string newName, int userId)
+    {
+        using IDbConnection connection = new MySqlConnection(_connectionString);
+        string ChangeNameOnBankAccountSql = @"
+                                            UPDATE BankAccount b
+                                            SET b.Name = @Name
+                                            WHERE b.AccountNumber = @AccountNumber
+                                            AND b.HeadOwnerId = @UserId;
+                                            SELECT * FROM BankAccount b
+                                            WHERE b.AccountNumber = @AccountNumber
+                                            AND b.HeadOwnerId = @UserId;
+                                            ";
+        return connection.QueryFirstOrDefault<BankAccount>(ChangeNameOnBankAccountSql, new { Name = newName, AccountNumber = accountNumber, UserId = userId });
+    }
+
 }

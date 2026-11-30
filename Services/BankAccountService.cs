@@ -38,4 +38,8 @@ public class BankAccountService : IBankAccountService
     {
         return _BankAccountRepositories.GetBankAccounts(userId);
     }
+    public BankAccount? ChangeNameOnBankAccount(string accountNumber, string newName, int userId)
+    {
+        return _BankAccountRepositories.ChangeNameOnBankAccount(accountNumber, newName, userId);
+    }
 }
