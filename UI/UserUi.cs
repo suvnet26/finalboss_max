@@ -4,10 +4,12 @@ using Ui;
 public class UserUi : BaseUi, IUserInterface
 {
     private readonly IBankAccountService _bankAccountService;
+    private readonly ITransactionService _TransactionService;
 
     private readonly IAuthService _AuthService;
-    public UserUi(IAuthService authService, IBankAccountService bankAccountService)
+    public UserUi(IAuthService authService, IBankAccountService bankAccountService, ITransactionService transactionService)
     {
+        _TransactionService = transactionService;
         _AuthService = authService;
         _bankAccountService = bankAccountService;
     }
@@ -96,7 +98,7 @@ public class UserUi : BaseUi, IUserInterface
             case "5":
                 break;
             case "6":
-                ShowHistoryOnAllAccounts()
+                ShowHistoryOnAllAccounts(_AuthService.ActiveUser.Id);
                 break;
             case "7":
                 _AuthService.Logout();
@@ -129,9 +131,25 @@ public class UserUi : BaseUi, IUserInterface
         return true;
     }
 
-    public void ShowHistoryOnAllAccounts(AuthService auth)
+    public void ShowHistoryOnAllAccounts(int userId)
     {
-
+        List<TransactionHistoryDto> history = _TransactionService.GetTransactionHistory(userId);
+        if (history.Count == 0)
+        {
+            System.Console.WriteLine("du har ingen transaktion att se");
+            return;
+        }
+        else
+        {
+            System.Console.WriteLine("Transaktions Historik");
+            foreach (TransactionHistoryDto item in history)
+            { // Coalscale, om något till vänster är null testa höger om båda är null ta det längst till höger.
+                string from = item.FromAccountName ?? item.ExternalAccount ?? "Kontantinsättning";
+                string to = item.ToAccountName ?? item.ExternalAccount ?? "Kontantuttag";
+                string message = item.Message ?? "-";
+                Console.WriteLine($"{item.TransactionTimeStamp} / {from} -> {to} / Belopp: {item.Amount} kr / Meddelande: {message} / pengar på kontot vid transaktion = {item.BalanceAtTransaction}");
+            }
+        }
     }
 
 }
