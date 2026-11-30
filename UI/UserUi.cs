@@ -23,13 +23,13 @@ public class UserUi : BaseUi, IUserInterface
         while (_AuthService.IsLoggedIn)
         {
             System.Console.WriteLine("Hej vad vill du göra?");
-            System.Console.WriteLine("1. Skapa ett bank konto");
-            System.Console.WriteLine("2. Byta namn på konto");
+            System.Console.WriteLine("1. Skapa ett bank konto"); //klar
+            System.Console.WriteLine("2. Byta namn på konto"); //klar
             System.Console.WriteLine("3. Ta ut pengar från ett konto");
             System.Console.WriteLine("4. Lägga in pengar på ett konto");
             System.Console.WriteLine("5. Gör en överföring mellan konton");
-            System.Console.WriteLine("6. se historik på ett konto");
-            System.Console.WriteLine("7. Logga ut");
+            System.Console.WriteLine("6. se historik på konton"); // pågående
+            System.Console.WriteLine("7. Logga ut"); // klar
             var isdigit = ReadNumericString(Console.ReadLine() ?? "");
             System.Console.WriteLine(isdigit.message);
             if (isdigit.IsDigit)
@@ -96,6 +96,7 @@ public class UserUi : BaseUi, IUserInterface
             case "5":
                 break;
             case "6":
+                ShowHistoryOnAllAccounts()
                 break;
             case "7":
                 _AuthService.Logout();
@@ -128,5 +129,9 @@ public class UserUi : BaseUi, IUserInterface
         return true;
     }
 
+    public void ShowHistoryOnAllAccounts(AuthService auth)
+    {
+
+    }
 
 }

@@ -1,15 +1,11 @@
-public record Transactions
+public record Transaction
 {
-    public int Id;
-
-    public int FromBankAccountId;
-    public int ToBankAccountId;
-
-    public DateTime TransactionDate;
-
-    public string? Message;
-
-    public decimal Amount;
-
-
+    public int Id { get; init; }
+    public int? FromBankAccountId { get; init; }
+    public int? ToBankAccountId { get; init; }
+    public string? ExternalAccount { get; init; }
+    public DateTime TransactionTimeStamp { get; init; }
+    public string? Message { get; init; }
+    public decimal Amount { get; init; }
+    public decimal BalanceAtTransaction { get; init; }
 }

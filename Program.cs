@@ -10,4 +10,5 @@ IBankAccountService bankAccountService = new BankAccountService(bankAccountRepos
 IUserInterface adminui = new AdminUi(authService);
 IUserInterface userUi = new UserUi(authService, bankAccountService);
 IUserInterface startUi = new StartUi(authService, userUi, adminui);
+ITransactionService transactionService = new TransactionRepository(connectionString);
 startUi.run();
