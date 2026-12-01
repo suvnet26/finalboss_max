@@ -27,7 +27,7 @@ public class UserUi : BaseUi, IUserInterface
             System.Console.WriteLine("Hej vad vill du göra?");
             System.Console.WriteLine("1. Skapa ett bank konto"); //klar
             System.Console.WriteLine("2. Byta namn på konto"); //klar
-            System.Console.WriteLine("3. Ta ut pengar från ett konto");
+            System.Console.WriteLine("3. Ta ut pengar från ett konto"); //pågående 
             System.Console.WriteLine("4. Lägga in pengar på ett konto");
             System.Console.WriteLine("5. Gör en överföring mellan konton");
             System.Console.WriteLine("6. se historik på konton"); // klar
@@ -92,6 +92,30 @@ public class UserUi : BaseUi, IUserInterface
                 }
                 break;
             case "3":
+                Console.Clear();
+                while (true)
+                {
+                    System.Console.WriteLine("vilket kontonummer vill du ta ut ifrån?");
+                    var AccountNumber = ReadNumericStringAccountNumber(Console.ReadLine());
+                    if (!AccountNumber.isvalid)
+                    {
+                        System.Console.WriteLine(AccountNumber.message);
+                        break;
+                    }
+                    else
+                    {
+                        System.Console.WriteLine("hur mycket vill du ta ut?");
+                        var resultamount = AmountCheck(Console.ReadLine());
+                        if (!resultamount.isvalid)
+                        {
+                            System.Console.WriteLine(resultamount.message);
+                            break;
+                        }
+                        var resultWithdraw = _TransactionService.WithDraw(_AuthService.ActiveUser.Id, resultamount.output, AccountNumber.output);
+                        System.Console.WriteLine(resultWithdraw.message);
+                        break;
+                    }
+                }
                 break;
             case "4":
                 break;

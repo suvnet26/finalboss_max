@@ -101,4 +101,32 @@ public class BaseUi
         }
         return (true, "", input);
     }
+    protected static (bool isvalid, string message, decimal output) AmountCheck(string Amount)
+    {
+        if (string.IsNullOrWhiteSpace(Amount))
+        {
+            return (false, "det kan inte vara tomt", 0);
+        }
+        string trimmedAmount = Amount.Trim();
+        char[] amountC = trimmedAmount.ToArray();
+        for (int i = 0; i < amountC.Length; i++)
+        {
+            if (amountC[i] == ',')
+            {
+                amountC[i] = '.';
+            }
+        }
+        string validAmount = new string(amountC);
+        bool isParsed = decimal.TryParse(validAmount, out decimal parsedAmount);
+        if (isParsed == false)
+        {
+            return (false, "ogiltigt belopp ange en siffra", 0);
+        }
+        else
+            if (parsedAmount <= 0)
+            {
+                return (false, "det måste vara större än 0", 0);
+            }
+            else return (true, "lyckat", parsedAmount);
+    }
 }

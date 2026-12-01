@@ -24,11 +24,72 @@ public class TransactionRepository
             LEFT JOIN BankAccount toAcc ON t.ToBankAccountId = toAcc.Id
             WHERE utba.UserAccountId = @userId
             ORDER BY t.TransactionTimeStamp DESC, t.ToBankAccountId DESC;
-                    ";
+            ";
 
         return connection.Query<TransactionHistoryDto>(sql, new { userId = userId });
     }
 
+    public (bool status, string message) WithDrawFromAccountNumber(int userId, decimal amaount, string fromAcc)
+    {
+        using IDbConnection connection = new MySqlConnection(_connectionString);
+        connection.Open();
+        using IDbTransaction transaction = connection.BeginTransaction();
+        try
+        {
+
+            int? BankAccId = connection.QuerySingleOrDefault<int?>
+            (
+                @"SELECT DISTINCT B.Id FROM BankAccount B
+                left join UserToBankAccount utba on utba.BankAccountId = B.Id
+                WHERE B.AccountNumber = @fromAcc 
+                And (B.HeadOwnerId = @userId OR utba.UserAccountId = @userId)",
+                new { userId = userId, fromAcc = fromAcc },
+                transaction: transaction
+            );
+            if (BankAccId == null)
+            {
+                transaction.Rollback();
+                return (false, "Hittade inget konto som tillhör alternativt inte finns");
+            }
+
+            int rowsAffected = connection.Execute
+            (
+                @"
+                INSERT INTO Transactions
+                (FromBankAccountId, ToBankAccountId, ExternalAccount,
+                TransactionTimeStamp, Amount)
+                values(@FromBankAccount, null, null, current_timestamp, @Amount)
+                ", new { FromBankAccount = BankAccId, Amount = amaount },
+                transaction: transaction
+            );
+            if (rowsAffected != 1)
+            {
+                transaction.Rollback();
+                return (false, "Updateringen Misslyckades");
+            }
+            var Withdraw = connection.Execute
+            (
+                @"
+                Update BankAccount
+                set BankAccount.Balance = BankAccount.Balance - @BalanceToWithdraw
+                where BankAccount.Id = @BankAccountId AND BankAccount.Balance >= @amount
+                ", new { BankaccountId = BankAccId, BalanceToWithDraw = amaount, amount = amaount },
+                transaction: transaction
+            );
+            if (Withdraw != 1)
+            {
+                transaction.Rollback();
+                return (false, "du har inte tillräckligt med pengar");
+            }
+            transaction.Commit();
+            return (true, "uttaget gick igenom");
+        }
+        catch (Exception)
+        {
+            transaction.Rollback();
+            return (false, "något gick fel");
+        }
+    }
 
 
 }

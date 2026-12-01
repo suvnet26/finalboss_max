@@ -1,4 +1,5 @@
 DELIMITER //
+//den skall se till att vid varje ny transaktion som skapas (inserts) skall autmatiskt balanceattransaktion sättas
 create trigger LogActiveBalanceOnTransaction
     before insert on Transactions
     for each row
