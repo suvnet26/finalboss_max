@@ -1,10 +1,8 @@
-namespace Services;
-
 public interface IBankAccountService
 {
-    IEnumerable<AccountType> GetAccountTypes();
-    BankAccount? CreateBankAccountService(string AccountType, string Name, int headOwnerId);
+    BankAccount? ChangeNameOnBankAccount(string accountNumber, string newName, int userId);
+    public IEnumerable<BankAccount> GetBankAccounts(int userId);
     string? GetAccountTypeName(int typeId);
-    IEnumerable<BankAccount> GetBankAccounts(int userId);
-    public BankAccount? ChangeNameOnBankAccount(string accountNumber, string newName, int userId);
+    BankAccount? CreateBankAccountService(string AccountType, string Name, int headOwnerId);
+
 }

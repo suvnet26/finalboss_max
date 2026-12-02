@@ -59,8 +59,15 @@ public class UserRepository
 
         return connection.QueryFirstOrDefault<AdminAccount>(sql, new { personalnumber });
     }
-
-
+    public IEnumerable<UserAccount> GetAllUsers()
+    {
+        using IDbConnection connection = new MySqlConnection(_connectionString);
+        string GetAllUsersSql = @"
+                                SELECT u.Id, u.FName, u.LName, u.PersonalNumber
+                                FROM UserAccounts u
+                                ";
+        return connection.Query<UserAccount>(GetAllUsersSql);
+    }
 
 
 }

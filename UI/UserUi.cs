@@ -5,10 +5,14 @@ public class UserUi : BaseUi, IUserInterface
 {
     private readonly IBankAccountService _bankAccountService;
     private readonly ITransactionService _TransactionService;
-
+    private readonly IUserAccountService _UserAccountService;
     private readonly IAuthService _AuthService;
-    public UserUi(IAuthService authService, IBankAccountService bankAccountService, ITransactionService transactionService)
+    public UserUi
+    (
+        IAuthService authService, IBankAccountService bankAccountService,
+        TransactionService transactionService, IUserAccountService userAccountService)
     {
+        _UserAccountService = userAccountService;
         _TransactionService = transactionService;
         _AuthService = authService;
         _bankAccountService = bankAccountService;
@@ -29,9 +33,9 @@ public class UserUi : BaseUi, IUserInterface
             System.Console.WriteLine("2. Byta namn på konto"); //klar
             System.Console.WriteLine("3. Ta ut pengar från ett konto"); //klar
             System.Console.WriteLine("4. Lägga in pengar på ett konto");
-            System.Console.WriteLine("5. Gör en överföring mellan konton"); // pågående
+            System.Console.WriteLine("5. Gör en överföring mellan konton"); //klar
             System.Console.WriteLine("6. se historik på konton"); // klar
-            System.Console.WriteLine("7. Lägg till medlem till bank konto");
+            System.Console.WriteLine("7. Lägg till medlem till bank konto"); //börja idag 02-12-26
             System.Console.WriteLine("8. Logga ut"); // klar
             var isdigit = ReadNumericString(Console.ReadLine() ?? "");
             System.Console.WriteLine(isdigit.message);
@@ -165,6 +169,7 @@ public class UserUi : BaseUi, IUserInterface
                 ShowHistoryOnAllAccounts(_AuthService.ActiveUser.Id);
                 break;
             case "7":
+                AddMemberToAccount()
                 break;
             case "8":
                 _AuthService.Logout();

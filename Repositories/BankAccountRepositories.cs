@@ -84,4 +84,9 @@ public class BankAccountRepositories
         return connection.QueryFirstOrDefault<BankAccount>(ChangeNameOnBankAccountSql, new { Name = newName, AccountNumber = accountNumber, UserId = userId });
     }
 
+    public UserAccount AddMember(int userId, string personalnumber, int addMemberId)
+    {
+        return
+    }
+
 }

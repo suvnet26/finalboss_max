@@ -8,7 +8,7 @@ public class BankAccountService : IBankAccountService
     }
 
     private readonly BankAccountRepositories _BankAccountRepositories;
-    IEnumerable<AccountType> IBankAccountService.GetAccountTypes()
+    public IEnumerable<AccountType> GetAccountTypes()
     {
         return _BankAccountRepositories.GetAccountTypes();
     }
@@ -42,4 +42,6 @@ public class BankAccountService : IBankAccountService
     {
         return _BankAccountRepositories.ChangeNameOnBankAccount(accountNumber, newName, userId);
     }
+
+
 }
