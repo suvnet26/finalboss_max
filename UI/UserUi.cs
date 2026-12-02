@@ -27,11 +27,12 @@ public class UserUi : BaseUi, IUserInterface
             System.Console.WriteLine("Hej vad vill du göra?");
             System.Console.WriteLine("1. Skapa ett bank konto"); //klar
             System.Console.WriteLine("2. Byta namn på konto"); //klar
-            System.Console.WriteLine("3. Ta ut pengar från ett konto"); //pågående 
+            System.Console.WriteLine("3. Ta ut pengar från ett konto"); //klar
             System.Console.WriteLine("4. Lägga in pengar på ett konto");
-            System.Console.WriteLine("5. Gör en överföring mellan konton");
+            System.Console.WriteLine("5. Gör en överföring mellan konton"); // pågående
             System.Console.WriteLine("6. se historik på konton"); // klar
-            System.Console.WriteLine("7. Logga ut"); // klar
+            System.Console.WriteLine("7. Lägg till medlem till bank konto");
+            System.Console.WriteLine("8. Logga ut"); // klar
             var isdigit = ReadNumericString(Console.ReadLine() ?? "");
             System.Console.WriteLine(isdigit.message);
             if (isdigit.IsDigit)
@@ -95,6 +96,10 @@ public class UserUi : BaseUi, IUserInterface
                 Console.Clear();
                 while (true)
                 {
+                    if (ShowAllBankAccounts(_AuthService.ActiveUser.Id) == false)
+                    {
+                        break;
+                    }
                     System.Console.WriteLine("vilket kontonummer vill du ta ut ifrån?");
                     var AccountNumber = ReadNumericStringAccountNumber(Console.ReadLine());
                     if (!AccountNumber.isvalid)
@@ -120,11 +125,48 @@ public class UserUi : BaseUi, IUserInterface
             case "4":
                 break;
             case "5":
+                while (true)
+                {
+                    if (ShowAllBankAccounts(_AuthService.ActiveUser.Id) == false)
+                    {
+                        break;
+                    }
+                    System.Console.WriteLine("vilket kontonummer vill du överföra ifrån?");
+                    var fromAccountNumber = ReadNumericStringAccountNumber(Console.ReadLine());
+                    if (!fromAccountNumber.isvalid)
+                    {
+                        System.Console.WriteLine(fromAccountNumber.message);
+                        break;
+                    }
+                    else
+                    {
+                        System.Console.WriteLine("hur mycket vill du överföra?");
+                        var resultAmount = AmountCheck(Console.ReadLine());
+                        if (!resultAmount.isvalid)
+                        {
+                            System.Console.WriteLine(resultAmount.message);
+                            break;
+                        }
+                        System.Console.WriteLine("vilket kontonummer vill du överföra till?");
+                        var toAccountNumber = ReadNumericStringAccountNumber(Console.ReadLine());
+                        if (!toAccountNumber.isvalid)
+                        {
+                            System.Console.WriteLine(toAccountNumber.message);
+                            break;
+                        }
+                        var resultTransaction = _TransactionService.InternalTransaction(_AuthService.ActiveUser.Id, resultAmount.output, fromAccountNumber.output, toAccountNumber.output);
+                        System.Console.WriteLine(resultTransaction.message);
+                        break;
+
+                    }
+                }
                 break;
             case "6":
                 ShowHistoryOnAllAccounts(_AuthService.ActiveUser.Id);
                 break;
             case "7":
+                break;
+            case "8":
                 _AuthService.Logout();
                 break;
         }

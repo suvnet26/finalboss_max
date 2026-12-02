@@ -14,9 +14,14 @@ public class TransactionService : ITransactionService
 
 
 
-    public (bool succes, string message) WithDraw(int userId, decimal amaount, string fromaccount, string toAcc)
+    public (bool succes, string message) WithDraw(int userId, decimal amaount, string fromaccount)
     {
-        var result = _transactionRepository.WithDrawFromAccountNumber(userId, amaount, toAcc);
-        return result;
+        return _transactionRepository.WithDrawFromAccountNumber(userId, amaount, fromaccount);
+
+    }
+
+    public (bool succes, string message) InternalTransaction(int userId, decimal amount, string fromAccount, string toAccount)
+    {
+        return _transactionRepository.DepositToBankAccount(userId, amount, fromAccount, toAccount);
     }
 }

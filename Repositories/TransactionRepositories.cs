@@ -17,14 +17,15 @@ public class TransactionRepository
             toAcc.Name AS ToAccountName,t.ExternalAccount,
             t.TransactionTimeStamp,t.Message, t.Amount, t.BalanceAtTransaction
             FROM Transactions t
-            INNER JOIN UserToBankAccount utba 
+            LEFT JOIN UserToBankAccount utba 
             ON t.FromBankAccountId = utba.BankAccountId 
             OR t.ToBankAccountId = utba.BankAccountId
             LEFT JOIN BankAccount fromAcc ON t.FromBankAccountId = fromAcc.Id
             LEFT JOIN BankAccount toAcc ON t.ToBankAccountId = toAcc.Id
-            WHERE utba.UserAccountId = @userId
+            WHERE utba.UserAccountId = @userId or toAcc.HeadOwnerId = @userId or fromAcc.HeadOwnerId = @userId
             ORDER BY t.TransactionTimeStamp DESC, t.ToBankAccountId DESC;
             ";
+
 
         return connection.Query<TransactionHistoryDto>(sql, new { userId = userId });
     }
@@ -49,7 +50,7 @@ public class TransactionRepository
             if (BankAccId == null)
             {
                 transaction.Rollback();
-                return (false, "Hittade inget konto som tillhör alternativt inte finns");
+                return (false, "Hittade inget konto som tillhör");
             }
 
             int rowsAffected = connection.Execute
@@ -91,5 +92,95 @@ public class TransactionRepository
         }
     }
 
+    public (bool status, string message) DepositToBankAccount(int userId, decimal amount, string fromAcc, string toAcc)
+    {
+        using IDbConnection connection = new MySqlConnection(_connectionString);
+        connection.Open();
+        using IDbTransaction transaction = connection.BeginTransaction();
+        try
+        {
+            int? fromBankAccId = connection.QueryFirstOrDefault<int?>
+            (
+            @"SELECT DISTINCT B.Id FROM BankAccount B
+                left join UserToBankAccount utba on utba.BankAccountId = B.Id
+                WHERE B.AccountNumber = @fromAcc 
+                And (B.HeadOwnerId = @userId OR utba.UserAccountId = @userId)",
+                new { userId = userId, fromAcc = fromAcc },
+                transaction: transaction
+            );
+            if (fromBankAccId == null)
+            {
+                transaction.Rollback();
+                return (false, "Hittade inget konto som tillhör");
+            }
+            int? toBankAccId = connection.QueryFirstOrDefault<int?>
+            (
+                @"
+                    SELECT b.Id
+                    from BankAccount b
+                    Where b.AccountNumber = @BankAccountNumber
+                ", new { BankAccountNumber = toAcc },
+                transaction: transaction
+            );
+            if (toBankAccId == null)
+            {
+                transaction.Rollback();
+                return (false, "fanns inget bank konto med det numret");
+            }
+            int? rowsAffected = connection.Execute
+            (
+                @"
+                INSERT INTO Transactions
+                (FromBankAccountId, ToBankAccountId, ExternalAccount,
+                TransactionTimeStamp, Amount)
+                values(@FromBankAccountId, @ToBankAccountId, null, current_timestamp, @Amount)
+                ", new { FromBankAccountId = fromBankAccId, ToBankAccountId = toBankAccId, Amount = amount },
+                transaction: transaction
+            );
+            if (rowsAffected == null)
+            {
+                transaction.Rollback();
+                return (false, "transaktionen gick inte igenom");
+            }
+            int TransferTo = connection.Execute
+            (
+                @"
+                    UPDATE BankAccount b
+                    SET b.Balance = b.Balance + @amount
+                    where b.Id = @ToBankAccountId
+                ", new
+                { ToBankAccountId = toBankAccId, amount = amount },
+                transaction: transaction
+            );
+            if (TransferTo == 0)
+            {
+                transaction.Rollback();
+                return (false, "Kunde inte föra över till mottagarens konto");
+            }
+            int transferFrom = connection.Execute
+            (
+                @"
+                    UPDATE BankAccount b
+                    SET b.Balance = b.Balance - @amount
+                    where b.Id = @FromBankAccountId AND b.Balance >= @amount
+                ", new { FromBankAccountId = fromBankAccId, amount = amount },
+                transaction: transaction
+            );
+            if (transferFrom == 0)
+            {
+                transaction.Rollback();
+                return (false, "du hade inte tillräckligt med pengar på ditt konto");
+            }
+            transaction.Commit();
+            return (true, $"överföringen gick igenom. Du förde över Kr");
+        }
+        catch (Exception)
+        {
+            transaction.Rollback();
+            return (false, "något gick fel");
+        }
 
+
+    }
 }
+
