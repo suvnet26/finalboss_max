@@ -10,7 +10,7 @@ public class UserUi : BaseUi, IUserInterface
     public UserUi
     (
         IAuthService authService, IBankAccountService bankAccountService,
-        TransactionService transactionService, IUserAccountService userAccountService)
+        ITransactionService transactionService, IUserAccountService userAccountService)
     {
         _UserAccountService = userAccountService;
         _TransactionService = transactionService;
@@ -140,7 +140,7 @@ public class UserUi : BaseUi, IUserInterface
                     if (!fromAccountNumber.isvalid)
                     {
                         System.Console.WriteLine(fromAccountNumber.message);
-                        break;
+                        continue;
                     }
                     else
                     {
@@ -149,14 +149,14 @@ public class UserUi : BaseUi, IUserInterface
                         if (!resultAmount.isvalid)
                         {
                             System.Console.WriteLine(resultAmount.message);
-                            break;
+                            continue;
                         }
                         System.Console.WriteLine("vilket kontonummer vill du överföra till?");
                         var toAccountNumber = ReadNumericStringAccountNumber(Console.ReadLine());
                         if (!toAccountNumber.isvalid)
                         {
                             System.Console.WriteLine(toAccountNumber.message);
-                            break;
+                            continue;
                         }
                         var resultTransaction = _TransactionService.InternalTransaction(_AuthService.ActiveUser.Id, resultAmount.output, fromAccountNumber.output, toAccountNumber.output);
                         System.Console.WriteLine(resultTransaction.message);
@@ -169,14 +169,39 @@ public class UserUi : BaseUi, IUserInterface
                 ShowHistoryOnAllAccounts(_AuthService.ActiveUser.Id);
                 break;
             case "7":
-                AddMemberToAccount()
+                while (true)
+                {
+                    if (ShowAllBankAccounts(_AuthService.ActiveUser.Id) == false)
+                    {
+                        System.Console.WriteLine("du har inget registrerat konto"); break;
+                    }
+                    System.Console.WriteLine("vilket kontonummer vill du lägga till medlemmen på?");
+                    var toAccountNumber = ReadNumericStringAccountNumber(Console.ReadLine());
+                    if (!toAccountNumber.isvalid)
+                    {
+                        System.Console.WriteLine(toAccountNumber.message); continue;
+                    }
+                    System.Console.WriteLine("skriv in personnummret på personen du vill lägga till");
+                    var personnummer = Validate_PersonalNumber_input(Console.ReadLine());
+                    if (!personnummer.succes)
+                    {
+                        System.Console.WriteLine(personnummer.message); continue;
+                    }
+                    var match = _UserAccountService.FindUserIdByPersonalNumber(personnummer.personnummer, _UserAccountService.GetAllUsers());
+                    if (!match.match)
+                    {
+                        System.Console.WriteLine(match.message); continue;
+                    }
+
+                    var result = _UserAccountService.AddMemberToAccount(_AuthService.ActiveUser.Id, toAccountNumber.output, match.id);
+                    System.Console.WriteLine(result.message); break;
+                }
                 break;
             case "8":
                 _AuthService.Logout();
                 break;
         }
     }
-
     public void ShowBankAccountTypes(IEnumerable<AccountType> accountTypes)
     {
         foreach (AccountType types in accountTypes)

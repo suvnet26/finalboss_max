@@ -13,6 +13,7 @@ public class AdminAccount : IUserAccounts
         PersonalNumber = personalnumber;
         Password = password;
     }
+    // tom konstruktor för att underlätta för dapper
     public AdminAccount()
     {
 

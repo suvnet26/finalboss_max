@@ -1,6 +1,5 @@
-using Org.BouncyCastle.Asn1.Misc;
-
-public class UserAccount : IUserAccounts
+using Ui;
+public class UserAccount : BaseUi, IUserAccounts
 {
     public int Id { get; set; }
     public string FName { get; set; }
@@ -16,6 +15,8 @@ public class UserAccount : IUserAccounts
         PersonalNumber = personalnumber;
         Password = password;
     }
+
+    // tom konstruktor för att underlätta för dapper
     public UserAccount()
     {
 

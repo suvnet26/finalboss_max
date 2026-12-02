@@ -64,10 +64,52 @@ public class UserRepository
         using IDbConnection connection = new MySqlConnection(_connectionString);
         string GetAllUsersSql = @"
                                 SELECT u.Id, u.FName, u.LName, u.PersonalNumber
-                                FROM UserAccounts u
+                                FROM UserAccount u
                                 ";
         return connection.Query<UserAccount>(GetAllUsersSql);
     }
+    public (bool status, string message) AddMemberToAccount(int userId, string BankAccountNumber, int UserToAddId)
+    {
+        using IDbConnection connection = new MySqlConnection(_connectionString);
+        connection.Open();
+        using IDbTransaction transaction = connection.BeginTransaction();
+        try
+        {
+            int? BankAccId = connection.QuerySingleOrDefault<int?>
+            (
+                @"SELECT DISTINCT b.Id
+                FROM BankAccount b
+                WHERE b.AccountNumber = @BankAccountNumber 
+                And b.HeadOwnerId = @userId",
+                new { BankAccountNumber = BankAccountNumber, userId = userId },
+                transaction: transaction
+            );
+            if (BankAccId == null)
+            {
+                transaction.Rollback();
+                return (false, "Fanns inget bank konto kopplat till det numret");
+            }
 
-
+            int rowsAffected = connection.Execute
+            (
+                @"
+                    INSERT INTO UserToBankAccount (UserAccountId, BankAccountId)
+                    VALUES(@UserToAddId, @BankAccId)
+                ", new { UserToAddId = UserToAddId, BankAccId = BankAccId },
+                transaction: transaction
+            );
+            if (rowsAffected == 0)
+            {
+                transaction.Rollback();
+                return (false, "någonting misslyckades");
+            }
+            transaction.Commit();
+            return (true, "Medlemmen lades till");
+        }
+        catch (Exception)
+        {
+            transaction.Rollback();
+            return (false, "något gick snett");
+        }
+    }
 }

@@ -10,6 +10,7 @@ IBankAccountService bankAccountService = new BankAccountService(bankAccountRepos
 IUserInterface adminui = new AdminUi(authService);
 TransactionRepository transactionRepository = new(connectionString);
 ITransactionService transactionService = new TransactionService(transactionRepository);
-IUserInterface userUi = new UserUi(authService, bankAccountService, transactionService);
+IUserAccountService userAccountService = new UserAccountService(userRepository);
+IUserInterface userUi = new UserUi(authService, bankAccountService, transactionService, userAccountService);
 IUserInterface startUi = new StartUi(authService, userUi, adminui);
 startUi.run();
