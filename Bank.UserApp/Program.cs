@@ -1,8 +1,5 @@
 using Models;
 using Ui;
-using Services;
-using Repositories;
-using Models;
 string connectionString = DatabaseCfg.GetConnection();
 UserRepository userRepository = new UserRepository(connectionString);
 BankAccountRepositories bankAccountRepositories = new(connectionString);
