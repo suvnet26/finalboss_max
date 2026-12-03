@@ -1,7 +1,7 @@
 using MySql.Data.MySqlClient;
 using Dapper;
 using System.Data;
-public class BankAccountRepositories
+public class BankAccountRepositories : IBankAccountRepository
 {
     private readonly string _connectionString;
 
