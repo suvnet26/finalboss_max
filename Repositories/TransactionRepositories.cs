@@ -92,7 +92,7 @@ public class TransactionRepository
         }
     }
 
-    public (bool status, string message) DepositToBankAccount(int userId, decimal amount, string fromAcc, string toAcc)
+    public (bool status, string message) InternalTransaction(int userId, decimal amount, string fromAcc, string toAcc)
     {
         using IDbConnection connection = new MySqlConnection(_connectionString);
         connection.Open();

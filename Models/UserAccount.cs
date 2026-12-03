@@ -44,6 +44,10 @@ public class UserAccount : IUserAccounts
         {
             throw new ArgumentException("lösenordet måste vara större än 5 tecken");
         }
+        if (IsLocked == true)
+        {
+            throw new Exception("ditt konto är låst");
+        }
         FName = fname;
         LName = lname;
         PersonalNumber = personalnumber;

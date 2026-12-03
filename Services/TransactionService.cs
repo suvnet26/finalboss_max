@@ -22,6 +22,8 @@ public class TransactionService : ITransactionService
 
     public (bool succes, string message) InternalTransaction(int userId, decimal amount, string fromAccount, string toAccount)
     {
-        return _transactionRepository.DepositToBankAccount(userId, amount, fromAccount, toAccount);
+        return _transactionRepository.InternalTransaction(userId, amount, fromAccount, toAccount);
     }
+
+
 }

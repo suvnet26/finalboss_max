@@ -32,11 +32,10 @@ public class UserUi : BaseUi, IUserInterface
             System.Console.WriteLine("1. Skapa ett bank konto"); //klar
             System.Console.WriteLine("2. Byta namn på konto"); //klar
             System.Console.WriteLine("3. Ta ut pengar från ett konto"); //klar
-            System.Console.WriteLine("4. Lägga in pengar på ett konto");
-            System.Console.WriteLine("5. Gör en överföring mellan konton"); //klar
-            System.Console.WriteLine("6. se historik på konton"); // klar
-            System.Console.WriteLine("7. Lägg till medlem till bank konto"); //börja idag 02-12-26
-            System.Console.WriteLine("8. Logga ut"); // klar
+            System.Console.WriteLine("4. Gör en överföring mellan konton"); //klar
+            System.Console.WriteLine("5. se historik på konton"); // klar
+            System.Console.WriteLine("6. Lägg till medlem till bank konto"); //klar
+            System.Console.WriteLine("7. Logga ut"); // klar
             var isdigit = ReadNumericString(Console.ReadLine() ?? "");
             System.Console.WriteLine(isdigit.message);
             if (isdigit.IsDigit)
@@ -127,8 +126,6 @@ public class UserUi : BaseUi, IUserInterface
                 }
                 break;
             case "4":
-                break;
-            case "5":
                 while (true)
                 {
                     if (ShowAllBankAccounts(_AuthService.ActiveUser.Id) == false)
@@ -165,10 +162,10 @@ public class UserUi : BaseUi, IUserInterface
                     }
                 }
                 break;
-            case "6":
+            case "5":
                 ShowHistoryOnAllAccounts(_AuthService.ActiveUser.Id);
                 break;
-            case "7":
+            case "6":
                 while (true)
                 {
                     if (ShowAllBankAccounts(_AuthService.ActiveUser.Id) == false)
@@ -197,7 +194,7 @@ public class UserUi : BaseUi, IUserInterface
                     System.Console.WriteLine(result.message); break;
                 }
                 break;
-            case "8":
+            case "7":
                 _AuthService.Logout();
                 break;
         }
