@@ -1,5 +1,7 @@
-namespace Models;
+namespace Bank.Core.Services;
 
+using Bank.Core.Models;
+using Bank.Core.Repository;
 public class UserAccountService : IUserAccountService
 {
     private readonly UserRepository _UserRepository;

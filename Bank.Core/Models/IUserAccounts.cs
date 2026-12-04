@@ -1,4 +1,5 @@
-namespace Models;
+namespace Bank.Core.Models;
+
 
 public interface IUserAccounts
 {

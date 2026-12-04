@@ -1,5 +1,6 @@
-namespace Models;
+namespace Bank.Core.Repository;
 
+using Bank.Core.Models;
 using MySql.Data.MySqlClient;
 using Dapper;
 using System.Data;

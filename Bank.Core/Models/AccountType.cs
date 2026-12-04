@@ -1,4 +1,4 @@
-namespace Models;
+namespace Bank.Core.Models;
 
 public class AccountType
 {

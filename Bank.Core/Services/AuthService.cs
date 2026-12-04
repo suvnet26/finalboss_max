@@ -1,5 +1,7 @@
-namespace Models;
+namespace Bank.Core.Services;
 
+using Bank.Core.Models;
+using Bank.Core.Repository;
 using BCrypt.Net;
 
 public class AuthService : IAuthService

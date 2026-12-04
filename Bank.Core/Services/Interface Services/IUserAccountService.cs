@@ -1,5 +1,6 @@
-namespace Models;
+namespace Bank.Core.Services;
 
+using Bank.Core.Models;
 public interface IUserAccountService
 {
     IEnumerable<UserAccount> GetAllUsers();
