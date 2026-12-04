@@ -28,8 +28,9 @@ public class AdminUi : BaseUi, IUserInterface
             System.Console.WriteLine("3. Ta bort ett konto");
             System.Console.WriteLine("4. lägg till konto");
             System.Console.WriteLine("5. Lås bank konto"); //klar
-            System.Console.WriteLine("6. Lås användarkonto"); //påbörjad
-            System.Console.WriteLine("7. Logga ut");
+            System.Console.WriteLine("6. Lås upp bank konto");
+            System.Console.WriteLine("7. Lås användarkonto"); //påbörjad
+            System.Console.WriteLine("8. Logga ut");
             var isdigit = ReadNumericString(Console.ReadLine() ?? "");
             System.Console.WriteLine(isdigit.message);
             if (isdigit.IsDigit)
@@ -75,11 +76,38 @@ public class AdminUi : BaseUi, IUserInterface
                 break;
 
             case "6":
-                System.Console.WriteLine("vilket användar konto vill du låsa?");
-
+                while (true)
+                {
+                    System.Console.WriteLine("vilket bank konto vill du låsa upp? Ange bankkonto nummer");
+                    var accountNumber = ReadNumericStringAccountNumber(Console.ReadLine());
+                    if (!accountNumber.isvalid)
+                    {
+                        System.Console.WriteLine(accountNumber.message); continue;
+                    }
+                    var lockAccResult = _AdminService.UnLockAccount(accountNumber.output);
+                    System.Console.WriteLine(lockAccResult.message);
+                }
                 break;
 
             case "7":
+                while (true)
+                {
+                    System.Console.WriteLine("vilket användar konto vill du låsa?");
+                    var personNmr = Validate_PersonalNumber_input(Console.ReadLine());
+                    if (!personNmr.succes)
+                    {
+                        System.Console.WriteLine(personNmr.message);
+                        continue;
+                    }
+                    else
+                    {
+                        var lockaAccountResult = _AdminService.LockUserAccount(personNmr.personnummer);
+                        System.Console.WriteLine(lockaAccountResult.message);
+                    }
+                    break;
+                }
+                break;
+            case "8":
                 _AuthService.Logout();
                 break;
 

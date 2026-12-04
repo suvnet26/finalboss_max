@@ -19,8 +19,8 @@ public class AdminStartUi : BaseUi, IUserInterface
     {
         while (_AuthService.ActiveUser == null)
         {
-            System.Console.WriteLine("Vill du logga in?");
-            StartChoice(InputValidator("1. Logga in"));
+            System.Console.Write("tryck 1 för att logga in?");
+            StartChoice(InputValidator(""));
         }
     }
 
