@@ -1,6 +1,8 @@
 namespace Ui;
 
-using Models;
+using Bank.Core.Services;
+using Bank.Core.Models;
+using Bank.Core.Repository;
 
 public class BaseUi
 {

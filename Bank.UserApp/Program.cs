@@ -1,4 +1,6 @@
-using Models;
+using Bank.Core.Models;
+using Bank.Core.Repository;
+using Bank.Core.Services;
 using Ui;
 string connectionString = DatabaseCfg.GetConnection();
 UserRepository userRepository = new UserRepository(connectionString);
