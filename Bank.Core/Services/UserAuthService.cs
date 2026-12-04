@@ -19,10 +19,7 @@ public class AuthService : IAuthService
     public (bool Success, string Message) AuthLogin(string personalnumber, string plainPassword)
     {
         IUserAccounts? user = _UserRepository.GetUserByPersonalNumber(personalnumber);
-        if (user == null)
-        {
-            user = _UserRepository.GetAdminByPersonalNumber(personalnumber);
-        }
+
         if (user == null || !BCrypt.Verify(plainPassword, user.Password))
         {
             return (false, "det fanns ingen med det lösenordet eller personnummret");

@@ -1,5 +1,6 @@
 <Solution>
   <Project Path="../Tests/Tests.csproj" />
+  <Project Path="Bank.AdminApp/Bank.AdminApp.csproj" />
   <Project Path="Bank.Core/Bank.Core.csproj" />
   <Project Path="Bank.UserApp/SlutProjekt.csproj" />
   <Project Path="Internetbanken.tests/Internetbanken.tests.csproj" />
