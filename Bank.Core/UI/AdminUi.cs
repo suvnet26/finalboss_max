@@ -28,7 +28,7 @@ public class AdminUi : BaseUi, IUserInterface
             System.Console.WriteLine("3. Ta bort ett konto");
             System.Console.WriteLine("4. lägg till konto");
             System.Console.WriteLine("5. Lås bank konto"); //klar
-            System.Console.WriteLine("6. Lås upp bank konto");
+            System.Console.WriteLine("6. Lås upp bank konto"); // klar
             System.Console.WriteLine("7. Lås användarkonto"); //påbörjad
             System.Console.WriteLine("8. Logga ut");
             var isdigit = ReadNumericString(Console.ReadLine() ?? "");
@@ -49,7 +49,18 @@ public class AdminUi : BaseUi, IUserInterface
                 break;
 
             case "2":
-
+                while (true)
+                {
+                    System.Console.WriteLine("vilket bankkonto vill du se historiken på?");
+                    var accountNumber = ReadNumericStringAccountNumber(Console.ReadLine());
+                    if (!accountNumber.isvalid)
+                    {
+                        System.Console.WriteLine(accountNumber.message);
+                        continue;
+                    }
+                    ShowHistoryOnAccountNumberUi(accountNumber.output);
+                    break;
+                }
                 break;
 
             case "3":
@@ -111,6 +122,26 @@ public class AdminUi : BaseUi, IUserInterface
                 _AuthService.Logout();
                 break;
 
+        }
+    }
+    public void ShowHistoryOnAccountNumberUi(string accountNumber)
+    {
+        List<TransactionHistoryDto> history = _AdminService.GetHistoryOnAccountNumber(accountNumber).ToList();
+        if (history.Count == 0)
+        {
+            System.Console.WriteLine("det finns ingen transaktion att se");
+            return;
+        }
+        else
+        {
+            System.Console.WriteLine("Transaktions Historik");
+            foreach (TransactionHistoryDto item in history)
+            { // Coalscale, om något till vänster är null testa höger om båda är null ta det längst till höger.
+                string from = item.FromAccountName ?? item.ExternalAccount ?? "Kontantinsättning";
+                string to = item.ToAccountName ?? item.ExternalAccount ?? "Kontantuttag";
+                string message = item.Message ?? "-";
+                Console.WriteLine($"{item.TransactionTimeStamp} / {from} -> {to} / Belopp: {item.Amount} kr / Meddelande: {message} / pengar på kontot vid transaktion = {item.BalanceAtTransaction}");
+            }
         }
     }
 }

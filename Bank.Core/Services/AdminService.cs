@@ -83,4 +83,9 @@ public class AdminService : IAdminService
         }
         return _adminRepository.UnLockAccount(bankAccount);
     }
+    public IEnumerable<TransactionHistoryDto> GetHistoryOnAccountNumber(string accountNumber)
+    {
+        return _adminRepository.GetHistoryOnAccountNumber(accountNumber).ToList();
+
+    }
 }
