@@ -24,12 +24,12 @@ public class AdminUi : BaseUi, IUserInterface
         {
             System.Console.WriteLine("Vad vill du göra?");
             System.Console.WriteLine("1. Gör en överföring");
-            System.Console.WriteLine("2. Se historik på ett konto");
+            System.Console.WriteLine("2. Se historik på ett konto"); //klar 
             System.Console.WriteLine("3. Ta bort ett konto");
             System.Console.WriteLine("4. lägg till konto");
             System.Console.WriteLine("5. Lås bank konto"); //klar
             System.Console.WriteLine("6. Lås upp bank konto"); // klar
-            System.Console.WriteLine("7. Lås användarkonto"); //påbörjad
+            System.Console.WriteLine("7. Lås användarkonto"); //klar
             System.Console.WriteLine("8. Logga ut");
             var isdigit = ReadNumericString(Console.ReadLine() ?? "");
             System.Console.WriteLine(isdigit.message);
