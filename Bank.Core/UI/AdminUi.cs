@@ -179,7 +179,16 @@ public class AdminUi : BaseUi, IUserInterface
                     ShowUnAssignedTickets();
                     break;
                 case "3":
-                    _SupportTicketService.AssignTicketById(2);
+                    ShowUnAssignedTickets();
+                    var ticketId = ReadNumericString(Console.ReadLine());
+                    if (!ticketId.IsDigit)
+                    {
+                        System.Console.WriteLine(ticketId.message);
+                        continue;
+                    }
+                    int ticketIdToInt = int.Parse(ticketId.output);
+                    var result = _SupportTicketService.AssignTicketById(ticketIdToInt, _AuthService.ActiveUser.Id);
+                    System.Console.WriteLine(result.message);
                     break;
                 case "4":
                     break;

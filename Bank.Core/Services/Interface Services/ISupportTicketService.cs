@@ -6,5 +6,5 @@ public interface ISupportTicketService
 {
     IEnumerable<SupportTicket> GetOpenSupportTickets();
     IEnumerable<SupportTicket> GetUnassignedOpenTickets();
-    (bool succes, string message) AssignTicketById(int SupportTicketId);
+    (bool succes, string message) AssignTicketById(int SupportTicketId, int adminId);
 }

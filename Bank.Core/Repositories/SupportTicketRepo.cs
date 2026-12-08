@@ -34,13 +34,48 @@ public class SupportTicketRepo : ISupportTicketRepo
         string GetUnassignedOpenTicketsSql =
         @"
             SELECT * FROM SupportTicket
-            WHERE SupportTicket.Status = 'Open' AND SupportTicket.AssignedAdminAccountId = NULL
+            WHERE SupportTicket.Status = 'Open' AND SupportTicket.AssignedAdminAccountId is NULL
             ORDER BY SupportTicket.CreatedAt ASC
         ";
         return connection.Query<SupportTicket>(GetUnassignedOpenTicketsSql);
     }
-    public (bool succes, string message) AssignTicketById(int SupportTicketId)
+    public (bool succes, string message) AssignTicketById(int SupportTicketId, int adminId)
     {
-        return (true, "bra");
+        using IDbConnection connection = new MySqlConnection(_connectionString);
+        connection.Open();
+        using IDbTransaction transaction = connection.BeginTransaction();
+        try
+        {
+            string sql = """
+            UPDATE SupportTicket
+            SET AssignedAdminAccountId = @AdminId,
+                Status = 'InProgress',
+                UpdatedAt = @UpdatedAt
+            WHERE Id = @SupportTicketId AND Status = 'Open' AND AssignedAdminAccountId IS NULL;
+            """;
+
+            int rowsAffected = connection.Execute(
+                sql,
+                new
+                {
+                    AdminId = adminId,
+                    SupportTicketId = SupportTicketId,
+                    UpdatedAt = DateTime.UtcNow
+                },
+                transaction: transaction);
+
+            if (rowsAffected == 0)
+            {
+                transaction.Rollback();
+                return (false, "Ärendet hittades inte.");
+            }
+            transaction.Commit();
+            return (true, "du har tagit på dig ärendet");
+        }
+        catch (Exception)
+        {
+            transaction.Rollback();
+            return (false, "Ett fel uppstod vid registreringen");
+        }
     }
 }
