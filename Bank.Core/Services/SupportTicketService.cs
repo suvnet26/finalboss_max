@@ -20,4 +20,8 @@ public class SupportTicketService : ISupportTicketService
         var tickets = _supportTicketRepo.GetUnassignedOpenTickets();
         return tickets;
     }
+    public (bool succes, string message) AssignTicketById(int SupportTicketId)
+    {
+        return _supportTicketRepo
+    }
 }

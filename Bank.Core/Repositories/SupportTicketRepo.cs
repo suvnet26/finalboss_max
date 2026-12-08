@@ -39,4 +39,8 @@ public class SupportTicketRepo : ISupportTicketRepo
         ";
         return connection.Query<SupportTicket>(GetUnassignedOpenTicketsSql);
     }
+    (bool succes, string message) AssignTicketById(int SupportTicketId)
+    {
+
+    }
 }

@@ -152,7 +152,8 @@ public class AdminUi : BaseUi, IUserInterface
         {
             Console.WriteLine("1. Se alla ärenden med status open");
             Console.WriteLine("2. Se alla ärenden som inte har en assigned admin");
-            Console.WriteLine("3. Besvara ett ärende");
+            Console.WriteLine("3. ta på dig ett nytt ärende");
+            Console.WriteLine("4. besvara ett pågående ärende");
             System.Console.WriteLine("4. Ändra status på ett ärende?");
             System.Console.WriteLine("5. Avsluta");
             SupportMenuChoice();
@@ -178,6 +179,7 @@ public class AdminUi : BaseUi, IUserInterface
                     ShowUnAssignedTickets();
                     break;
                 case "3":
+                    _SupportTicketService.AssignTicketById()
                     break;
                 case "4":
                     break;
