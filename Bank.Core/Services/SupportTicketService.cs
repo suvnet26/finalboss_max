@@ -22,6 +22,6 @@ public class SupportTicketService : ISupportTicketService
     }
     public (bool succes, string message) AssignTicketById(int SupportTicketId)
     {
-        return _supportTicketRepo
+        return _supportTicketRepo.AssignTicketById(SupportTicketId);
     }
 }

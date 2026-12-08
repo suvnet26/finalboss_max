@@ -4,6 +4,7 @@ public class SupportTicket
     public int UserAccountId { get; set; }
     public string? BankAccountId { get; set; }
     public string Subject { get; set; } = "Tom Text";
+    public int? AssignedAdminAccountId { get; set; }
     public SupportTicketStatus Status { get; set; } = SupportTicketStatus.Open;
     public DateTime CreatedAt { get; set; }
     public DateTime? UpdatedAt { get; set; }

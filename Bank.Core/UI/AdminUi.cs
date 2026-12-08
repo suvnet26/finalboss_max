@@ -179,7 +179,7 @@ public class AdminUi : BaseUi, IUserInterface
                     ShowUnAssignedTickets();
                     break;
                 case "3":
-                    _SupportTicketService.AssignTicketById()
+                    _SupportTicketService.AssignTicketById(2);
                     break;
                 case "4":
                     break;
