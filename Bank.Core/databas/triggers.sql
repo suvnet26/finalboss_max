@@ -10,3 +10,13 @@ create trigger LogActiveBalanceOnTransaction
         SET NEW.BalanceAtTransaction = CurBalance;
     end //
 delimiter ;
+
+
+CREATE TRIGGER LogUpdatedAtOnUpdate
+BEFORE UPDATE ON SupportTicket
+FOR EACH ROW
+BEGIN
+    DECLARE CurTime DATETIME;
+    SET CurTime = CURRENT_TIMESTAMP;
+    SET NEW.UpdatedAt = CurTime;
+END;

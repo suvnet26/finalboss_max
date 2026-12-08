@@ -12,10 +12,12 @@ public class AdminUi : BaseUi, IUserInterface
     }
     private readonly IAdminService _AdminService;
     private readonly IAuthService _AuthService;
-    public AdminUi(IAuthService authService, IAdminService adminService)
+    private readonly ISupportTicketService _SupportTicketService;
+    public AdminUi(IAuthService authService, IAdminService adminService, ISupportTicketService supportTicketService)
     {
         _AdminService = adminService;
         _AuthService = authService;
+        _SupportTicketService = supportTicketService;
     }
     public void AdminMenu()
     {
@@ -26,7 +28,7 @@ public class AdminUi : BaseUi, IUserInterface
             System.Console.WriteLine("1. Gör en överföring");
             System.Console.WriteLine("2. Se historik på ett konto"); //klar 
             System.Console.WriteLine("3. Ta bort ett konto");
-            System.Console.WriteLine("4. lägg till konto");
+            System.Console.WriteLine("4. Öppna Support Ärendern");
             System.Console.WriteLine("5. Lås bank konto"); //klar
             System.Console.WriteLine("6. Lås upp bank konto"); // klar
             System.Console.WriteLine("7. Lås användarkonto"); //klar
@@ -68,7 +70,7 @@ public class AdminUi : BaseUi, IUserInterface
                 break;
 
             case "4":
-
+                SupportArrends();
                 break;
 
             case "5":
@@ -142,6 +144,70 @@ public class AdminUi : BaseUi, IUserInterface
                 string message = item.Message ?? "-";
                 Console.WriteLine($"{item.TransactionTimeStamp} / {from} -> {to} / Belopp: {item.Amount} kr / Meddelande: {message} / pengar på kontot vid transaktion = {item.BalanceAtTransaction}");
             }
+        }
+    }
+    public void SupportArrends()
+    {
+        while (true)
+        {
+            Console.WriteLine("1. Se alla ärenden med status open");
+            Console.WriteLine("2. Se alla ärenden som inte har en assigned admin");
+            Console.WriteLine("3. Besvara ett ärende");
+            System.Console.WriteLine("4. Ändra status på ett ärende?");
+            System.Console.WriteLine("5. Avsluta");
+            SupportMenuChoice();
+            break;
+        }
+    }
+    public void SupportMenuChoice()
+    {
+        var choiceResult = ReadNumericString(Console.ReadLine());
+        if (!choiceResult.IsDigit)
+        {
+            System.Console.WriteLine(choiceResult.message); return;
+        }
+        while (true)
+        {
+            switch (choiceResult.output)
+            {
+
+                case "1":
+                    ShowOpenTickets();
+                    break;
+                case "2":
+                    ShowUnAssignedTickets();
+                    break;
+                case "3":
+                    break;
+                case "4":
+                    break;
+                case "5":
+                    break;
+            }
+            break;
+        }
+    }
+
+    private void ShowOpenTickets()
+    {
+        if (_SupportTicketService.GetOpenSupportTickets().ToList().Count == 0)
+        {
+            System.Console.WriteLine("det fanns inga Öppna tickets");
+        }
+        foreach (SupportTicket ticket in _SupportTicketService.GetOpenSupportTickets())
+        {
+            System.Console.WriteLine(ticket.ToString()); Thread.Sleep(200);
+        }
+    }
+    private void ShowUnAssignedTickets()
+    {
+        if (_SupportTicketService.GetUnassignedOpenTickets().ToList().Count == 0)
+        {
+            System.Console.WriteLine("det fanns inga Öppna tickets att signa upp på");
+        }
+        foreach (SupportTicket ticket in _SupportTicketService.GetUnassignedOpenTickets())
+        {
+            System.Console.WriteLine(ticket.ToString()); Thread.Sleep(200);
         }
     }
 }

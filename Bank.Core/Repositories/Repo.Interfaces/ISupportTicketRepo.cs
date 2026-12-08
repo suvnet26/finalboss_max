@@ -1,0 +1,10 @@
+namespace Bank.Core.Repository;
+
+using Bank.Core.Models;
+
+public interface ISupportTicketRepo
+{
+    IEnumerable<SupportTicket> GetOpenSupportTickets();
+
+    IEnumerable<SupportTicket> GetUnassignedOpenTickets();
+}

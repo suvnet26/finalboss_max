@@ -7,10 +7,11 @@ ADD CONSTRAINT constraint_check_transactions_different_account check
 // constraint för ticket system
 gör en trigger som sätter createdat till CURRENT_TIME
 gör att ticket inte kan vara null på både adminaccountid och useraccountid bara en av dem;
-set profiling?? 
+set profiling?? ;
 
-CONSTRAINT chk_ticket_single_sender
+ADD CONSTRAINT checkk_ticket_single_sender
 CHECK (
 (UserAccountId IS NOT NULL AND AdminAccountId IS NULL)
 OR
 (UserAccountId IS NULL AND AdminAccountId IS NOT NULL)
+);
