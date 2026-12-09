@@ -72,7 +72,6 @@ public class AdminUi : BaseUi, IUserInterface
             case "4":
                 SupportArrends();
                 break;
-
             case "5":
                 while (true)
                 {
@@ -157,7 +156,6 @@ public class AdminUi : BaseUi, IUserInterface
             System.Console.WriteLine("4. Ändra status på ett ärende?");
             System.Console.WriteLine("5. Avsluta");
             SupportMenuChoice();
-            break;
         }
     }
     public void SupportMenuChoice()
@@ -191,6 +189,28 @@ public class AdminUi : BaseUi, IUserInterface
                     System.Console.WriteLine(result.message);
                     break;
                 case "4":
+                    while (true)
+                    {
+                        if (!ShowAssignedTickets())
+                        {
+                            break;
+                        }
+                        var choocenTicket = ReadNumericString(Console.ReadLine());
+                        if (!choocenTicket.IsDigit)
+                        {
+                            System.Console.WriteLine(choocenTicket.message);
+                            break;
+                        }
+                        int supportTicketId = int.Parse(choocenTicket.output);
+                        var ticketresult = _SupportTicketService.CreateTicket(_AuthService.ActiveUser.Id, supportTicketId, InputValidator("Skriv In ditt meddelande"));
+                        if (ticketresult is null)
+                        {
+                            System.Console.WriteLine("något gick snett");
+                            break;
+                        }
+                        System.Console.WriteLine("du skickade iväg meddelandet");
+                        break;
+                    }
                     break;
                 case "5":
                     break;
@@ -220,5 +240,24 @@ public class AdminUi : BaseUi, IUserInterface
         {
             System.Console.WriteLine(ticket.ToString()); Thread.Sleep(200);
         }
+    }
+    private bool ShowAssignedTickets()
+    {
+        var result = _SupportTicketService.GetAssignedTickets(_AuthService.ActiveUser.Id);
+        if (!result.succes || result.supportTickets == null)
+        {
+            Console.WriteLine(result.message);
+            return false;
+        }
+        else
+        {
+            foreach (SupportTicket? ticket in result.supportTickets)
+            {
+                System.Console.WriteLine(ticket.ToString());
+                Thread.Sleep(200);
+            }
+            return true;
+        }
+
     }
 }

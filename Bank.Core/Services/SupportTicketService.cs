@@ -25,4 +25,25 @@ public class SupportTicketService : ISupportTicketService
         var result = _supportTicketRepo.AssignTicketById(SupportTicketId, adminId);
         return result;
     }
+    public (bool succes, string message, IEnumerable<SupportTicket>? supportTickets) GetAssignedTickets(int adminId)
+    {
+        var result = _supportTicketRepo.GetAssignedTickets(adminId);
+        return result;
+    }
+    public Ticket? CreateTicket(int adminId, int supportTicketId, string message)
+    {
+        var ticket = GetAssignedTickets(adminId);
+        if (ticket.supportTickets is null)
+        {
+            return null;
+        }
+        foreach (SupportTicket t in ticket.supportTickets)
+        {
+            if (t.Id == supportTicketId && t.AssignedAdminAccountId == adminId)
+            {
+                return _supportTicketRepo.CreateTicket(adminId, supportTicketId, message);
+            }
+        }
+        return null;
+    }
 }

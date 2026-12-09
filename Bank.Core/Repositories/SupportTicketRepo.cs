@@ -78,4 +78,87 @@ public class SupportTicketRepo : ISupportTicketRepo
             return (false, "Ett fel uppstod vid registreringen");
         }
     }
+    public (bool succes, string message, IEnumerable<SupportTicket>? supportTickets) GetAssignedTickets(int adminId)
+    {
+        using IDbConnection connection = new MySqlConnection(_connectionString);
+        string GetAssignedTicketsSql =
+        @"
+        SELECT * FROM SupportTicket
+        WHERE SupportTicket.AssignedAdminAccountId = @AdminId AND SupportTicket.Status = 'InProgress'
+        order by SupportTicket.CreatedAt ASC
+        ";
+        var tickets = connection.Query<SupportTicket>(GetAssignedTicketsSql, new { AdminId = adminId });
+        if (!tickets.Any())
+        {
+            return (false, "Du har inga tickets kopplade till dig", null);
+        }
+        else return (true, "det här är dina tickets", tickets);
+    }
+    public Ticket? CreateTicket(int adminId, int supportTicketId, string message)
+    {
+        using IDbConnection connection = new MySqlConnection(_connectionString);
+        connection.Open();
+        using IDbTransaction transaction = connection.BeginTransaction();
+        try
+        {
+            string checkExistingTicket =
+            @"
+            SELECT * FROM SupportTicket
+            Where SupportTicket.Id = @SupportTicketId
+            ";
+            IEnumerable<SupportTicket?> ticket = connection.Query<SupportTicket>(checkExistingTicket,
+            new
+            {
+                SupportTicketId = supportTicketId
+            },
+            transaction: transaction
+            );
+            if (!ticket.Any())
+            {
+                transaction.Rollback();
+                return null;
+            }
+            string insertIntoTicketSql =
+            @"
+                INSERT INTO Ticket(SupportTicketId,AdminAccountId,Message)
+                VALUES (@SupportTicketId, @AdminAccountId, @Message)
+            ";
+            int insertIntoTicket = connection.Execute(insertIntoTicketSql,
+            new
+            {
+                SupportTicketId = supportTicketId,
+                AdminAccountId = adminId,
+                Message = message,
+            },
+            transaction: transaction
+            );
+            if (insertIntoTicket == 0)
+            {
+                transaction.Rollback();
+                return null;
+            }
+            string selectedTicketSql =
+            @"
+                SELECT * FROM Ticket
+                WHERE Id = LAST_INSERT_ID()
+            ";
+            Ticket? createdTicket = connection.QueryFirstOrDefault<Ticket>
+            (
+                selectedTicketSql,
+                transaction: transaction
+            );
+            if (createdTicket is null)
+            {
+                transaction.Rollback();
+                return null;
+            }
+            transaction.Commit();
+            return createdTicket;
+        }
+        catch (Exception)
+        {
+            transaction.Rollback();
+            throw;
+        }
+    }
 }
