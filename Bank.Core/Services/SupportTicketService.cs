@@ -46,4 +46,8 @@ public class SupportTicketService : ISupportTicketService
         }
         return null;
     }
+    public (IEnumerable<Ticket?> ticket, UserAccount? user) GetConversationOnId(int SupportTicketId)
+    {
+        return _supportTicketRepo.GetConversationOnId(SupportTicketId);
+    }
 }

@@ -202,6 +202,7 @@ public class AdminUi : BaseUi, IUserInterface
                             break;
                         }
                         int supportTicketId = int.Parse(choocenTicket.output);
+                        ShowConversation(supportTicketId);
                         var ticketresult = _SupportTicketService.CreateTicket(_AuthService.ActiveUser.Id, supportTicketId, InputValidator("Skriv In ditt meddelande"));
                         if (ticketresult is null)
                         {
@@ -259,5 +260,38 @@ public class AdminUi : BaseUi, IUserInterface
             return true;
         }
 
+    }
+    public void ShowConversation(int supportTicketId)
+    {
+        var result = _SupportTicketService.GetConversationOnId(supportTicketId);
+
+        if (result.ticket is null || result.user is null)
+        {
+            Console.WriteLine("Kunde inte hämta konversationen eller användaren.");
+            return;
+        }
+
+        string userAccountName = $"{result.user.FName} {result.user.LName}".Trim();
+        if (string.IsNullOrWhiteSpace(userAccountName))
+        {
+            userAccountName = "Okänd användare";
+        }
+
+        foreach (Ticket? t in result.ticket)
+        {
+            if (t is null)
+            {
+                continue;
+            }
+
+            if (t.AdminAccountId is null)
+            {
+                Console.WriteLine($"{userAccountName} - {t.Message}");
+            }
+            else
+            {
+                Console.WriteLine($"admin - {t.Message}");
+            }
+        }
     }
 }

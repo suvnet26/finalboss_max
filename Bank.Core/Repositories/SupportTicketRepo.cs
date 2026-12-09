@@ -161,4 +161,59 @@ public class SupportTicketRepo : ISupportTicketRepo
             throw;
         }
     }
+    public (IEnumerable<Ticket?> ticket, UserAccount? user) GetConversationOnId(int SupportTicketId)
+    {
+        using IDbConnection connection = new MySqlConnection(_connectionString);
+        connection.Open();
+        using IDbTransaction transaction = connection.BeginTransaction();
+        try
+        {
+            string GetConversationOnIdSql =
+            @"
+        SELECT * FROM Ticket
+        WHERE SupportTicketId = @SupportTicketId
+        ";
+            IEnumerable<Ticket?> tickets = connection.Query<Ticket?>
+            (
+                GetConversationOnIdSql, new
+                {
+                    SupportTicketId = SupportTicketId
+                }, transaction: transaction
+            );
+            List<Ticket?> ticketList = tickets.ToList();
+            if (ticketList.Count == 0)
+            {
+                transaction.Rollback();
+                return (null, null);
+            }
+            string getUserAccountSql =
+        @"
+        SELECT * FROM UserAccount
+        INNER JOIN SupportTicket ON SupportTicket.UserAccountId = UserAccount.Id
+        WHERE SupportTicket.Id = @SupportTicketId;
+        ";
+            UserAccount? user = connection.QueryFirstOrDefault<UserAccount?>
+            (
+                getUserAccountSql,
+                new
+                {
+                    SupportTicketId = SupportTicketId
+                },
+                transaction: transaction
+            );
+            if (user is null)
+            {
+                transaction.Rollback();
+                return (tickets, null);
+            }
+            transaction.Commit();
+            return (ticketList, user);
+        }
+        catch (Exception)
+        {
+            transaction.Rollback();
+            return (null, null);
+        }
+
+    }
 }
