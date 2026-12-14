@@ -5,6 +5,7 @@ using Bank.Core.Models;
 using Bank.Core.Repository;
 public class UserUi : BaseUi, IUserInterface
 {
+    // Tjänster för konton, transaktioner, användare och inloggning
     private readonly IBankAccountService _bankAccountService;
     private readonly ITransactionService _TransactionService;
     private readonly IUserAccountService _UserAccountService;
@@ -19,12 +20,14 @@ public class UserUi : BaseUi, IUserInterface
         _AuthService = authService;
         _bankAccountService = bankAccountService;
     }
+    // Startar användarens huvudmeny
     public void run()
     {
         UserMenu();
     }
 
 
+    // Visar huvudmenyn medan användaren är inloggad
     public void UserMenu()
     {
         Console.Clear();
@@ -38,6 +41,7 @@ public class UserUi : BaseUi, IUserInterface
             System.Console.WriteLine("5. se historik på konton"); // klar
             System.Console.WriteLine("6. Lägg till medlem till bank konto"); //klar
             System.Console.WriteLine("7. Logga ut"); // klar
+            // Kontrollerar att inmatningen är numerisk
             var isdigit = ReadNumericString(Console.ReadLine() ?? "");
             System.Console.WriteLine(isdigit.message);
             if (isdigit.IsDigit)
@@ -48,11 +52,13 @@ public class UserUi : BaseUi, IUserInterface
         }
     }
 
+    // Hanterar valt menyalternativ
     public void ChoiseUi(string? input)
     {
         switch (input)
         {
             case "1":
+                // Skapar ett nytt bankkonto
                 System.Console.WriteLine("vad vill du ha för typ av konto");
                 ShowBankAccountTypes(_bankAccountService.GetAccountTypes());
                 var isdigit = ReadNumericString(Console.ReadLine() ?? "");
@@ -70,6 +76,7 @@ public class UserUi : BaseUi, IUserInterface
                 }
                 break;
             case "2":
+                // Byter namn på ett befintligt bankkonto
                 Console.Clear();
                 if (ShowAllBankAccounts(_AuthService.ActiveUser.Id) == false)
                 {
@@ -98,6 +105,7 @@ public class UserUi : BaseUi, IUserInterface
                 }
                 break;
             case "3":
+                // Gör ett uttag från ett bankkonto
                 Console.Clear();
                 while (true)
                 {
@@ -128,6 +136,7 @@ public class UserUi : BaseUi, IUserInterface
                 }
                 break;
             case "4":
+                // Överför pengar mellan konton
                 while (true)
                 {
                     if (ShowAllBankAccounts(_AuthService.ActiveUser.Id) == false)
@@ -165,9 +174,11 @@ public class UserUi : BaseUi, IUserInterface
                 }
                 break;
             case "5":
+                // Visar transaktionshistorik
                 ShowHistoryOnAllAccounts(_AuthService.ActiveUser.Id);
                 break;
             case "6":
+                // Lägger till en medlem till ett bankkonto via personnummer
                 while (true)
                 {
                     if (ShowAllBankAccounts(_AuthService.ActiveUser.Id) == false)
@@ -197,10 +208,12 @@ public class UserUi : BaseUi, IUserInterface
                 }
                 break;
             case "7":
+                // Loggar ut användaren
                 _AuthService.Logout();
                 break;
         }
     }
+    // Skriver ut tillgängliga kontotyper
     public void ShowBankAccountTypes(IEnumerable<AccountType> accountTypes)
     {
         foreach (AccountType types in accountTypes)
@@ -209,6 +222,7 @@ public class UserUi : BaseUi, IUserInterface
         }
     }
 
+    // Skriver ut användarens konton; returnerar false om inga konton finns
     public bool ShowAllBankAccounts(int userId)
     {
         List<BankAccount> bankAccounts = _bankAccountService.GetBankAccounts(userId).ToList();
@@ -226,6 +240,7 @@ public class UserUi : BaseUi, IUserInterface
         return true;
     }
 
+    // Skriver ut transaktionshistorik för användarens konton
     public void ShowHistoryOnAllAccounts(int userId)
     {
         List<TransactionHistoryDto> history = _TransactionService.GetTransactionHistory(userId);
