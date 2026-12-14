@@ -5,7 +5,7 @@ using Bank.Core.Repository;
 public class AdminService : IAdminService
 {
     private readonly IAdminRepository _adminRepository;
-    private readonly UserRepository _UserRepository;
+    private readonly IUserRepository _UserRepository;
     public AdminService(IAdminRepository repository, UserRepository userRepository)
     {
         if (repository == null)

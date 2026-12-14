@@ -6,6 +6,7 @@ using Bank.Core.Repository;
 
 public class AdminUi : BaseUi, IUserInterface
 {
+    // Startar administratörens huvudmeny
     public void run()
     {
         AdminMenu();
@@ -15,10 +16,12 @@ public class AdminUi : BaseUi, IUserInterface
     private readonly ISupportTicketService _SupportTicketService;
     public AdminUi(IAuthService authService, IAdminService adminService, ISupportTicketService supportTicketService)
     {
+        // Sparar injicerade tjänster för admin-, auth- och ärendehantering
         _AdminService = adminService;
         _AuthService = authService;
         _SupportTicketService = supportTicketService;
     }
+    // Visar administratörsmenyn så länge en användare är inloggad
     public void AdminMenu()
     {
         Console.Clear();
@@ -33,6 +36,7 @@ public class AdminUi : BaseUi, IUserInterface
             System.Console.WriteLine("6. Lås upp bank konto"); // klar
             System.Console.WriteLine("7. Lås användarkonto"); //klar
             System.Console.WriteLine("8. Logga ut");
+            // Validerar menyvalet innan det skickas till ChoiseUi
             var isdigit = ReadNumericString(Console.ReadLine() ?? "");
             System.Console.WriteLine(isdigit.message);
             if (isdigit.IsDigit)
@@ -42,6 +46,7 @@ public class AdminUi : BaseUi, IUserInterface
             }
         }
     }
+    // Hanterar valt menyalternativ i adminmenyn
     public void ChoiseUi(string? input)
     {
         switch (input)
@@ -51,6 +56,7 @@ public class AdminUi : BaseUi, IUserInterface
                 break;
 
             case "2":
+                // Hämtar och visar transaktionshistorik för ett angivet bankkonto
                 while (true)
                 {
                     System.Console.WriteLine("vilket bankkonto vill du se historiken på?");
@@ -70,9 +76,11 @@ public class AdminUi : BaseUi, IUserInterface
                 break;
 
             case "4":
+                // Öppnar menyn för supportärenden
                 SupportArrends();
                 break;
             case "5":
+                // Låser ett angivet bankkonto
                 while (true)
                 {
                     System.Console.WriteLine("vilket bank konto vill du låsa? Ange bankkonto nummer");
@@ -88,6 +96,7 @@ public class AdminUi : BaseUi, IUserInterface
                 break;
 
             case "6":
+                // Låser upp ett angivet bankkonto
                 while (true)
                 {
                     System.Console.WriteLine("vilket bank konto vill du låsa upp? Ange bankkonto nummer");
@@ -102,6 +111,7 @@ public class AdminUi : BaseUi, IUserInterface
                 break;
 
             case "7":
+                // Låser ett användarkonto baserat på personnummer
                 while (true)
                 {
                     System.Console.WriteLine("vilket användar konto vill du låsa?");
@@ -120,11 +130,13 @@ public class AdminUi : BaseUi, IUserInterface
                 }
                 break;
             case "8":
+                // Loggar ut aktuell administratör
                 _AuthService.Logout();
                 break;
 
         }
     }
+    // Skriver ut transaktionshistorik för ett bankkonto
     public void ShowHistoryOnAccountNumberUi(string accountNumber)
     {
         List<TransactionHistoryDto> history = _AdminService.GetHistoryOnAccountNumber(accountNumber).ToList();
@@ -145,6 +157,7 @@ public class AdminUi : BaseUi, IUserInterface
             }
         }
     }
+    // Loopar menyn för supportärenden
     public void SupportArrends()
     {
         while (true)
@@ -158,6 +171,7 @@ public class AdminUi : BaseUi, IUserInterface
             SupportMenuChoice();
         }
     }
+    // Hanterar val i supportärendemenyn
     public void SupportMenuChoice()
     {
         var choiceResult = ReadNumericString(Console.ReadLine());
@@ -171,12 +185,15 @@ public class AdminUi : BaseUi, IUserInterface
             {
 
                 case "1":
+                    // Visar alla öppna ärenden
                     ShowOpenTickets();
                     break;
                 case "2":
+                    // Visar alla öppna ärenden utan tilldelad administratör
                     ShowUnAssignedTickets();
                     break;
                 case "3":
+                    // Tilldelar valt ärende till aktiv administratör
                     ShowUnAssignedTickets();
                     var ticketId = ReadNumericString(Console.ReadLine());
                     if (!ticketId.IsDigit)
@@ -189,6 +206,7 @@ public class AdminUi : BaseUi, IUserInterface
                     System.Console.WriteLine(result.message);
                     break;
                 case "4":
+                    // Visar konversation och skickar svar på ett tilldelat ärende
                     while (true)
                     {
                         if (!ShowAssignedTickets())
@@ -220,6 +238,7 @@ public class AdminUi : BaseUi, IUserInterface
         }
     }
 
+    // Skriver ut öppna supportärenden
     private void ShowOpenTickets()
     {
         if (_SupportTicketService.GetOpenSupportTickets().ToList().Count == 0)
@@ -231,6 +250,7 @@ public class AdminUi : BaseUi, IUserInterface
             System.Console.WriteLine(ticket.ToString()); Thread.Sleep(200);
         }
     }
+    // Skriver ut öppna supportärenden som saknar tilldelad admin
     private void ShowUnAssignedTickets()
     {
         if (_SupportTicketService.GetUnassignedOpenTickets().ToList().Count == 0)
@@ -242,6 +262,7 @@ public class AdminUi : BaseUi, IUserInterface
             System.Console.WriteLine(ticket.ToString()); Thread.Sleep(200);
         }
     }
+    // Skriver ut ärenden tilldelade aktiv admin; returnerar false vid fel eller tom lista
     private bool ShowAssignedTickets()
     {
         var result = _SupportTicketService.GetAssignedTickets(_AuthService.ActiveUser.Id);
@@ -261,6 +282,7 @@ public class AdminUi : BaseUi, IUserInterface
         }
 
     }
+    // Skriver ut konversationen för ett ärende och kopplar meddelanden till användare eller admin
     public void ShowConversation(int supportTicketId)
     {
         var result = _SupportTicketService.GetConversationOnId(supportTicketId);
