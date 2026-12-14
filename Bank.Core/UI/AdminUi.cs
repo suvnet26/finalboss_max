@@ -107,6 +107,7 @@ public class AdminUi : BaseUi, IUserInterface
                     }
                     var lockAccResult = _AdminService.UnLockAccount(accountNumber.output);
                     System.Console.WriteLine(lockAccResult.message);
+                    break;
                 }
                 break;
 
