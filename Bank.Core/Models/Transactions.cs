@@ -27,4 +27,15 @@ public record TransactionHistoryDto
     public decimal BalanceAtTransaction { get; init; }
 
 }
+public record AutoGiro
+{
+    public int Id { get; set; }
+    public int FromAccountId { get; set; }
+    public int ToAccountId { get; set; }
+    public decimal Amount { get; set; }
+    public string? Message { get; set; }
+    public DateTime WhenToHappen { get; set; }
+    public DateTime? CreatedAt { get; set; }
+    public bool DidHappen { get; set; }
+}
 

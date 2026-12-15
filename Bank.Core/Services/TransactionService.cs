@@ -29,5 +29,10 @@ public class TransactionService : ITransactionService
         return _transactionRepository.InternalTransaction(userId, amount, fromAccount, toAccount);
     }
 
+    public (bool succes, string message, AutoGiro? autoGiro) AutoGiro(int userId, decimal amount, string? fromAccount, string? toAccount, DateTime dateTime, string? message)
+    {
+        var result = _transactionRepository.AutoGiro(userId, amount, fromAccount!, toAccount!, dateTime, message);
+        return result;
+    }
 
 }

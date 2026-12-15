@@ -185,5 +185,85 @@ public class TransactionRepository : ITransactionRepository
 
 
     }
+    public (bool succes, string message, AutoGiro? autoGiro) AutoGiro(int userId, decimal amount, string fromAccount, string toAccount, DateTime dateTime, string? message)
+    {
+        using IDbConnection connection = new MySqlConnection(_connectionString);
+        connection.Open();
+        using IDbTransaction transaction = connection.BeginTransaction();
+        //trigger på update på databasen så att inte transaktionen kan ske ifall balancet inte finns
+        // balance at transaction måste vara högre än amount
+        try
+        {
+            int? fromBankAccId = connection.QueryFirstOrDefault<int?>
+            (
+            @"SELECT DISTINCT B.Id 
+            FROM BankAccount B
+            LEFT JOIN UserToBankAccount utba ON utba.BankAccountId = B.Id
+            WHERE B.AccountNumber = @fromAcc 
+            AND (B.HeadOwnerId = @userId OR utba.UserAccountId = @userId)
+            AND B.IsActive = TRUE 
+            AND B.LockedByAdmin = FALSE",
+                new { userId, fromAcc = fromAccount },
+                transaction: transaction
+            );
+            if (fromBankAccId == null)
+            {
+                transaction.Rollback();
+                return (false, "Hittade inget aktivt konto som tillhör dig.", null);
+            }
+            int? toBankAccId = connection.QueryFirstOrDefault<int?>
+            (
+            @"SELECT Id FROM BankAccount 
+            WHERE AccountNumber = @toAcc AND IsActive = TRUE AND LockedByAdmin = FALSE",
+            new { toAcc = toAccount },
+            transaction: transaction
+            );
+            if (toBankAccId == null)
+            {
+                transaction.Rollback();
+                return (false, "Mottagarkontot finns inte eller är inaktivt.", null);
+            }
+
+            if (fromAccount == toAccount)
+            {
+                transaction.Rollback();
+                return (false, "Du kan inte skapa ett autogiro till samma konto.", null);
+            }
+            string sql = @"INSERT INTO AutoGiro 
+                   (Amount, Message, FromAccountNumber, ToAccountNumber, WhenToHappen, CreatedAt, DidHappen)
+                   VALUES 
+                   (@Amount, @Message, @FromAccountNumber, @ToAccountNumber, @WhenToHappen, CURDATE(), FALSE);
+                   SELECT * FROM AutoGiro WHERE Id = LAST_INSERT_ID();";
+
+            AutoGiro? createdAutoGiro = connection.QueryFirstOrDefault<AutoGiro>(
+                sql,
+                new
+                {
+                    Amount = amount,
+                    Message = string.IsNullOrWhiteSpace(message) ? "Autogiro" : message,
+                    FromAccountNumber = fromAccount,
+                    ToAccountNumber = toAccount,
+                    WhenToHappen = dateTime.Date
+                },
+                transaction: transaction
+            );
+
+            if (createdAutoGiro == null)
+            {
+                transaction.Rollback();
+                return (false, "Något gick fel när autogirot skulle skapas.", null);
+            }
+
+            // 4. Bekräfta transaktionen!
+            transaction.Commit();
+            return (true, "Autogirot är registrerat och väntar på att dras.", createdAutoGiro);
+        }
+        catch (Exception)
+        {
+            transaction.Rollback();
+            return (false, "Ett fel inträffade.", null);
+        }
+
+    }
 }
 

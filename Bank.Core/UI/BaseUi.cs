@@ -133,4 +133,22 @@ public class BaseUi
             }
             else return (true, "lyckat", parsedAmount);
     }
+    protected static (bool isValid, string message, DateTime output) ValidateDateTimeInput(string prompt)
+    {
+        Console.WriteLine(prompt);
+        string? inputDate = InputValidator(Console.ReadLine());
+
+        if (string.IsNullOrWhiteSpace(inputDate))
+        {
+            return (false, "Input cannot be empty.", default);
+        }
+
+        if (DateTime.TryParse(inputDate, out DateTime parsedDate))
+        {
+            return (true, "Valid date.", parsedDate);
+        }
+
+        return (false, "Invalid date/time format.", default);
+    }
+
 }

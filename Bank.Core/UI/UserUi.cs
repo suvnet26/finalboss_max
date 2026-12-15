@@ -41,6 +41,8 @@ public class UserUi : BaseUi, IUserInterface
             System.Console.WriteLine("5. se historik på konton"); // klar
             System.Console.WriteLine("6. Lägg till medlem till bank konto"); //klar
             System.Console.WriteLine("7. Logga ut"); // klar
+            System.Console.WriteLine("8. Gör en automatisk överföring"); // klar
+
             // Kontrollerar att inmatningen är numerisk
             var isdigit = ReadNumericString(Console.ReadLine() ?? "");
             System.Console.WriteLine(isdigit.message);
@@ -210,6 +212,51 @@ public class UserUi : BaseUi, IUserInterface
             case "7":
                 // Loggar ut användaren
                 _AuthService.Logout();
+                break;
+            case "8":
+                while (true)
+                {
+                    var dateResult = ValidateDateTimeInput("när ska överföringen ske / xxxx-xx-xx?");
+                    if (!dateResult.isValid)
+                    {
+                        System.Console.WriteLine(dateResult.message);
+                        break;
+                    }
+                    System.Console.WriteLine("hur mycket vill du överföra?");
+                    var resultAmount = AmountCheck(Console.ReadLine());
+                    if (!resultAmount.isvalid)
+                    {
+                        System.Console.WriteLine(resultAmount.message);
+                        continue;
+                    }
+                    if (ShowAllBankAccounts(_AuthService.ActiveUser.Id) == false)
+                    {
+                        System.Console.WriteLine("du har inget registrerat konto"); break;
+                    }
+                    System.Console.WriteLine("från vilket konto skall pengarna dras?");
+                    var fromAccountNumber = ReadNumericStringAccountNumber(Console.ReadLine());
+                    if (!fromAccountNumber.isvalid)
+                    {
+                        System.Console.WriteLine(fromAccountNumber.message); continue;
+                    }
+                    System.Console.WriteLine("till vilket konto?");
+                    var toAccountNumber = ReadNumericStringAccountNumber(Console.ReadLine());
+                    if (!toAccountNumber.isvalid)
+                    {
+                        System.Console.WriteLine(toAccountNumber.message); continue;
+                    }
+                    string message = InputValidator("skriv ett meddelande om du vill");
+                    _TransactionService.AutoGiro
+                    (
+                        _AuthService.ActiveUser.Id,
+                        resultAmount.output,
+                        fromAccountNumber.output,
+                        toAccountNumber.output,
+                        dateResult.output,
+                        message
+                    );
+                    break;
+                }
                 break;
         }
     }
